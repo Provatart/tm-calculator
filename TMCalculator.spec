@@ -17,7 +17,8 @@ exe = EXE(
     debug=False,
     strip=False,
     upx=False,
-    console=False,
+    console=sys.platform != "darwin",
+    hide_console="hide-early" if sys.platform == "win32" else None,
 )
 app = COLLECT(exe, analysis.binaries, analysis.datas, strip=False, upx=False, name="TMCalculator")
 if sys.platform == "darwin":

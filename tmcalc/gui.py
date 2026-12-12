@@ -11,36 +11,13 @@ from tkinter import filedialog, messagebox, ttk
 from . import batch
 from .i18n import STRINGS, tr
 from .result_panel import ResultPanel
-from .model import NNParam, SaltParams, calculate_duplex, validate_sequence
+from .calculation import EXAMPLE, InputError, bundled_parameters, evaluate, evaluate_batch
+from .model import NNParam, SaltParams
 
-DATA = Path(__file__).resolve().parent / "data"
-EXAMPLE = "ATCGATCGATCG"
 PALETTES = {
     "light": ("#eff4fa", "#ffffff", "#18263d", "#4a5d76", "#2356aa", "#d4dfed", "#dce9fa", "#193e80", "#f1f6fd", "#2356aa"),
     "dark": ("#151c27", "#222d3d", "#eef3fb", "#b7c8dc", "#2f60ad", "#43556f", "#344762", "#254b88", "#283548", "#9bc3ff"),
 }
-
-
-class InputError(ValueError):
-    pass
-
-
-def bundled_parameters():
-    return (NNParam.from_file(DATA / "thermodynamic parameters.dat"),
-            SaltParams.from_file(DATA / "optimized_parameters.dat"))
-
-
-def evaluate(name, sequence, ct, na, mg, nn, salt):
-    seq, error = validate_sequence("" if sequence is None else str(sequence))
-    if error:
-        raise InputError(error)
-    try:
-        ct, na, mg = (float(str(x).strip().replace(",", ".")) for x in (ct, na, mg))
-    except (ValueError, TypeError):
-        raise InputError("bad_number") from None
-    if not all(map(math.isfinite, (ct, na, mg))) or ct <= 0 or na < 0 or mg < 0:
-        raise InputError("bad_range")
-    return calculate_duplex(name, seq, ct, na, mg, nn, salt)
 
 
 class App:
@@ -306,13 +283,7 @@ class App:
         def worker():
             try:
                 source = batch.load_batch(path) if path else old
-                results, errors = [], []
-                for line, row in source.rows:
-                    try:
-                        name = row["name"] if row["name"] is not None else f"seq_{line}"
-                        results.append(evaluate(str(name), row["sequence"], row["CT_M"], row["Na_M"], row["Mg_M"], nn, salt))
-                    except (ValueError, ArithmeticError) as exc:
-                        errors.append((line, exc.with_traceback(None)))
+                results, errors = evaluate_batch(source, nn, salt)
                 self.jobs.put((source, results, errors, None))
             except Exception as exc:
                 self.jobs.put((None, [], [], exc.with_traceback(None)))
@@ -436,16 +407,10 @@ class App:
         dlg.grab_set()
 
 
-def main():
-    import sys
-
-    if "--self-test" in sys.argv:
-        nn, salt = bundled_parameters()
-        r = evaluate("smoke", EXAMPLE, "1e-6", "0.05", "0.002", nn, salt)
-        return 0 if math.isfinite(r.Tm_std) and math.isfinite(r.Tm_salt) else 1
+def main(*, smoke=False):
     root = tk.Tk()
     app = App(root)
-    if "--smoke-gui" in sys.argv:
+    if smoke:
         from .smoke import smoke_gui
         try:
             smoke_gui(app)

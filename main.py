@@ -1,4 +1,4 @@
-from tmcalc.gui import main
+from tmcalc.entry import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

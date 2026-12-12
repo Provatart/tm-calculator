@@ -13,6 +13,7 @@ STRINGS = {
     "tm_ref": ("Tm · reference (1 M NaCl, 0 Mg²⁺)", "Tm · стандарт (1 М NaCl, 0 Mg²⁺)"),
     "tm_salt": ("Tm · salt-adjusted", "Tm · с поправкой на соли"),
     "undefined": ("Undefined", "Не определено"),
+    "undefined_result": ("The calculation produced an undefined result.", "Расчёт дал неопределённый результат."),
     "details": (
         "Length: {r.length} nt   ·   GC: {r.gc:.1%}   ·   Self-complementary: {is_self}\n"
         "ΔH: {r.dH_std:.4f} kcal/mol\n"
