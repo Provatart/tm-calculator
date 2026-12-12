@@ -22,8 +22,8 @@ Passing a file path runs a batch without opening a window. The file-to-file inte
 Windows PowerShell:
 
 ```powershell
-.\TMCalculator-v1.2.0-windows-x64.exe "C:\Pipeline\input1.csv"
-.\TMCalculator-v1.2.0-windows-x64.exe "C:\Pipeline\input1.xlsx" -o "C:\Pipeline\next.xlsx"
+.\TMCalculator-v1.3.0-windows-x64.exe "C:\Pipeline\input1.csv"
+.\TMCalculator-v1.3.0-windows-x64.exe "C:\Pipeline\input1.xlsx" -o "C:\Pipeline\next.xlsx"
 if ($LASTEXITCODE -ne 0) { throw "Tm Calculator failed: $LASTEXITCODE" }
 ```
 
@@ -31,7 +31,7 @@ From source or on Linux:
 
 ```sh
 python main.py input1.csv
-./TMCalculator-v1.2.0-linux-x86_64 input1.xlsx --output next.xlsx --verbose
+./TMCalculator-v1.3.0-linux-x86_64 input1.xlsx --output next.xlsx --verbose
 ```
 
 ### CLI options
@@ -60,6 +60,37 @@ English input headers: `name,sequence,CT_M,Na_M,Mg_M`. Only `name` is optional. 
 
 The GUI additionally supports XLS input and DAT output. Unlike the CLI, the GUI displays partial batch results alongside a scrollable list of invalid rows. For GUI output with English headers, use English mode; Russian GUI CSV uses UTF-8 with a BOM.
 
+## Validate predictions against measurements
+
+Use **Validation** in the GUI or the separate `validate` command. This mode evaluates fixed parameters; it does not optimize or change the current model. It always checks the bundled nearest-neighbor and salt parameters first. An optional imported salt profile is evaluated on the same rows, with the same bundled nearest-neighbor parameters.
+
+```powershell
+.\TMCalculator-v1.3.0-windows-x64.exe validate "C:\Pipeline\measurements.csv"
+.\TMCalculator-v1.3.0-windows-x64.exe validate measurements.xlsx --profile optimized_parameters.csv -o comparison.xlsx --verbose
+```
+
+From source: `python main.py validate --help`.
+
+- Input: CSV or the first worksheet of an XLSX, with `sequence,CT_M,Na_M,Mg_M,Tm_exp` and optional `name`. `Tm_exp` is measured in °C; `Tm_exp_C` is accepted too. Concentrations are in mol/L. Supply the actual experimental chain concentration in `CT_M`; the legacy fitting table may not contain it. Do not substitute a guessed value. A data or profile error stops the run without publishing a partial report.
+- Default output: `<input-stem>-validation.xlsx` next to the input. **Metrics** includes row count, RMSE, MAE, mean signed error (calculated minus measured), R², and a scatter chart. R² is left blank if the measurements have no variance. **Results** includes measured Tm, predictions, and signed errors per row.
+- This validates the standalone nearest-neighbor prediction plus salt correction. It does not reproduce the C++ method that starts from a measured reference Tm for each sequence, and it does not split or fit data.
+
+| `validate` option | Meaning |
+| --- | --- |
+| `INPUT` | CSV or XLSX measurement file. |
+| `--profile PATH` | Optional full salt profile to compare with the bundled model. |
+| `-o PATH`, `--output PATH` | Explicit XLSX report path. |
+| `--overwrite` | Replace an existing report only after a successful export. |
+| `-v`, `--verbose` | Print a one-line summary on success. Default success is silent. |
+| `-h`, `--help` | Show validation help. |
+| `--` | End option parsing before an input filename beginning with a hyphen. |
+
+Exit codes follow the batch CLI contract above. Without `validate`, the original 1.2.0 positional-file workflow, export columns, filenames, and default model continue to work.
+
+### Import a salt profile
+
+In **Model parameters**, choose **Load salt parameters**. Both `Parameter,Value` CSV files and `name = value` DAT files are accepted. Provide all 14 named coefficients. Unknown, missing, duplicate, or invalid values are rejected rather than replaced silently with defaults. The active profile filename is shown in the GUI; the bundled files are not modified. The validation dialog's comparison profile does not change the calculator's active profile.
+
 ## Build executables
 
 Build separately on each target OS and architecture. PyInstaller does not cross-compile.
@@ -71,13 +102,13 @@ python -m pip install -e ".[build]"
 Standalone Windows x64:
 
 ```powershell
-python scripts/build.py --onefile --dist-dir dist/v1.2.0 --name TMCalculator-v1.2.0-windows-x64
+python scripts/build.py --onefile --dist-dir dist/v1.3.0 --name TMCalculator-v1.3.0-windows-x64
 ```
 
 Standalone Linux x86-64 (install `binutils` and `python3-tk` first if needed):
 
 ```sh
-python scripts/build.py --onefile --dist-dir dist/v1.2.0-linux --name TMCalculator-v1.2.0-linux-x86_64
+python scripts/build.py --onefile --dist-dir dist/v1.3.0-linux --name TMCalculator-v1.3.0-linux-x86_64
 ```
 
 For a folder build (or a macOS app bundle), run `python scripts/build.py`. By default it writes to `dist/`; for Windows and Linux distribute the whole folder, including `_internal`. Use `--dist-dir` to keep different builds separate. Linux binaries depend on system libraries such as glibc; build on the oldest Linux distribution you intend to support. The macOS bundle is not signed with Developer ID or notarized.

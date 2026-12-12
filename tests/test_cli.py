@@ -50,7 +50,7 @@ class CliTests(unittest.TestCase):
             self.assertIn(flag, help_run.stdout)
         version = self.run_cli("--version")
         self.assertEqual(version.returncode, 0, version.stderr)
-        self.assertEqual(version.stdout.strip(), "TMCalculator 1.2.0")
+        self.assertEqual(version.stdout.strip(), "TMCalculator 1.3.0")
 
     def test_csv_quiet_and_output_beside_input(self):
         src = self.write_csv(["example", EXAMPLE, 1e-6, 0.05, 0.002], ["", "", 1e-6, 0.05, 0.002])

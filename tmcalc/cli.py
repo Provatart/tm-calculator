@@ -4,12 +4,12 @@ import csv
 import os
 from pathlib import Path
 import sys
-import tempfile
 from zipfile import BadZipFile
 
 from . import __version__, batch
 from .calculation import InputError, bundled_parameters, evaluate_batch
 from .i18n import STRINGS, tr
+from .files import publish_file
 
 INPUT_SUFFIXES = {".csv", ".xlsx"}
 EXIT_IO = 1
@@ -33,33 +33,22 @@ def _row_error(exc):
 
 
 def _atomic_write(results, dest, kind, overwrite):
-    # An adjacent temp file keeps publishing on a single filesystem.
-    with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=".tmcalc-",
-                                     suffix=dest.suffix.lower(), delete=False) as handle:
-        tmp = Path(handle.name)
-    try:
-        if kind == ".csv":
-            batch.write_batch_csv(results, tmp, "en")
-        else:
-            batch.write_batch_xlsx(results, tmp, "en")
-        if overwrite:
-            os.replace(tmp, dest)
-        elif os.name == "nt":
-            os.rename(tmp, dest)  # On Windows, this fails if the destination exists.
-        else:
-            os.link(tmp, dest)  # Atomic no-clobber publication on POSIX.
-    finally:
-        tmp.unlink(missing_ok=True)
+    writer = batch.write_batch_csv if kind == ".csv" else batch.write_batch_xlsx
+    publish_file(dest, lambda tmp: writer(results, tmp, "en"), overwrite=overwrite)
 
 
-def run(argv):
+def _prepare_streams():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure") and not stream.isatty():
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
+def run(argv):
+    _prepare_streams()
     parser = argparse.ArgumentParser(
         prog="TMCalculator", allow_abbrev=False,
         description="Calculate a CSV or XLSX file without opening the GUI.",
-        epilog="Run without arguments to open the GUI.",
+        epilog="Run without arguments to open the GUI. Use validate --help for measured-Tm reports.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("input", type=Path, help="path to a CSV or XLSX input file")

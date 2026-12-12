@@ -12,7 +12,8 @@ from . import batch
 from .i18n import STRINGS, tr
 from .result_panel import ResultPanel
 from .calculation import EXAMPLE, InputError, bundled_parameters, evaluate, evaluate_batch
-from .model import NNParam, SaltParams
+from .model import NNParam
+from .profiles import load_profile
 
 PALETTES = {
     "light": ("#eff4fa", "#ffffff", "#18263d", "#4a5d76", "#2356aa", "#d4dfed", "#dce9fa", "#193e80", "#f1f6fd", "#2356aa"),
@@ -51,6 +52,7 @@ class App:
         self.theme_button.pack(side="right", padx=6)
         self.lang_button = ttk.Button(controls, text="RU / EN", width=8, command=self.toggle_language)
         self.lang_button.pack(side="right")
+        self.labeled(ttk.Button, controls, "validation", command=self.validation).pack(side="right", padx=6)
         ttk.Label(title, text="Tm Calculator", style="Title.TLabel").pack(anchor="w")
         self.labeled(ttk.Label, title, "subtitle", style="Muted.TLabel").pack(anchor="w")
         self.status = tk.StringVar()
@@ -352,6 +354,11 @@ class App:
         except Exception as exc:
             messagebox.showerror(self.t("file_error"), self.error_text(exc), parent=self.root)
 
+    def validation(self):
+        if not self.busy:
+            from .validation_gui import open_validation
+            open_validation(self)
+
     def parameters(self):
         if self.busy:
             return
@@ -379,7 +386,7 @@ class App:
                         raise InputError("bad_nn")
                     self.nn = value
                 else:
-                    value = SaltParams.from_file(path)
+                    value = load_profile(path)
                     numbers = [getattr(value, f.name) for f in fields(value)]
                     if not all(math.isfinite(x) for x in numbers) or min(value.dkNa0, value.dkMg0, value.dnNa0, value.dnMg0) < 0.01:
                         raise InputError("bad_salt")

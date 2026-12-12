@@ -2,6 +2,16 @@
 
 STRINGS = {
     "subtitle": ("DNA/DNA duplex thermodynamics", "Термодинамика дуплекса ДНК / ДНК"),
+    "validation": ("Validation", "Валидация"),
+    "validation_hint": ("Select a CSV/XLSX file with Tm_exp and CT_M. A comparison profile is optional.",
+                        "Выбери CSV/XLSX с Tm_exp и CT_M. Профиль для сравнения необязателен."),
+    "validation_input": ("Measurements…", "Измерения…"),
+    "validation_profile": ("Comparison profile…", "Профиль для сравнения…"),
+    "validation_export": ("Save validation report", "Сохранить отчёт"),
+    "validation_done": ("Saved. Rows: {n}. Bundled: RMSE {rmse:.3f} °C, MAE {mae:.3f} °C.",
+                        "Сохранено. Строк: {n}. Штатный профиль: RMSE {rmse:.3f} °C, MAE {mae:.3f} °C."),
+    "validation_compare": ("Imported profile: RMSE {rmse:.3f} °C, MAE {mae:.3f} °C.",
+                           "Загруженный профиль: RMSE {rmse:.3f} °C, MAE {mae:.3f} °C."),
     "model": ("Model parameters", "Параметры модели"),
     "single": ("Single calculation", "Один расчёт"),
     "batch": ("Batch calculation", "Пакетный расчёт"),

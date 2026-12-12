@@ -78,6 +78,8 @@ def _label(value):
 
 
 def _aliases(key):
+    if key == "Tm_exp":
+        return ("tm_exp", "tm_exp_c", "measured_tm_c", "tm эксперимент, °c")
     return (*ALIASES[key], _label(RU_COLUMNS[key]), _label(EN_HEADINGS[key]))
 
 
@@ -86,31 +88,32 @@ def _blank(value):
             or isinstance(value, float) and value != value)
 
 
-def _collect(headers, rows):
+def _collect(headers, rows, *, with_measurements=False):
+    keys = [*BATCH_COLUMNS, "Tm_exp"] if with_measurements else BATCH_COLUMNS
     headers = {_label(value) for value in headers}
-    missing = [key for key in BATCH_COLUMNS[1:] if not headers.intersection(_aliases(key))]
+    missing = [key for key in keys[1:] if not headers.intersection(_aliases(key))]
     if missing:
         raise BatchInputError("missing_columns", missing)
     out, skipped = [], 0
     for line, row in rows:
         keyed = {_label(k): v for k, v in row.items() if k is not None}
         norm = {}
-        for key in BATCH_COLUMNS:
+        for key in keys:
             norm[key] = next((keyed[a] for a in _aliases(key) if not _blank(keyed.get(a))), None)
-        if norm["name"] is None and norm["sequence"] is None:
+        if norm["name"] is None and norm["sequence"] is None and not (with_measurements and norm["Tm_exp"] is not None):
             skipped += 1
             continue
         out.append((line, norm))
     return BatchInput(out, skipped)
 
 
-def load_batch(path) -> BatchInput:
+def load_batch(path, *, with_measurements=False) -> BatchInput:
     p = Path(path)
     suf = p.suffix.lower()
     if suf in (".xlsx", ".xls"):
         import pandas as pd
         df = pd.read_excel(p, keep_default_na=False)
-        return _collect(df.columns, enumerate(df.to_dict("records"), 2))
+        return _collect(df.columns, enumerate(df.to_dict("records"), 2), with_measurements=with_measurements)
     if suf == ".csv":
         with p.open("r", encoding="utf-8-sig", newline="") as f:
             reader = csv.reader(f)
@@ -126,7 +129,7 @@ def load_batch(path) -> BatchInput:
                     if cells is None:
                         return
                     yield line, dict(zip(headers, cells))
-            return _collect(headers, rows())
+            return _collect(headers, rows(), with_measurements=with_measurements)
     raise BatchInputError("unsupported", suf)
 
 
