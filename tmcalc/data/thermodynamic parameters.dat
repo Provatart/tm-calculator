@@ -1,0 +1,16 @@
+# Thermodynamic parameters for DNA/DNA NN model
+# Source: SantaLucia & Hicks 2004
+block	key	dH	dS	dG37
+NN	AA/TT	-7.9	-22.2	-1.0
+NN	AT/TA	-7.2	-20.4	-0.88
+NN	TA/AT	-7.2	-21.3	-0.58
+NN	CA/GT	-8.5	-22.7	-1.45
+NN	GT/CA	-8.4	-22.4	-1.44
+NN	CT/GA	-7.8	-21.0	-1.28
+NN	GA/CT	-8.2	-22.2	-1.30
+NN	CG/GC	-10.6	-27.2	-2.17
+NN	GC/CG	-9.8	-24.4	-2.24
+NN	GG/CC	-8.0	-19.9	-1.84
+INIT	init	0.2	-5.7	0.0
+TERM_AT	term_at	2.2	6.9	0.0
+SYM	symmetry	0.0	-1.4	0.0

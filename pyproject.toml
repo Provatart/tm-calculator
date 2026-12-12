@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tm-calculator-desktop"
+version = "1.1.1"
+description = "Desktop GUI for the existing DNA/DNA thermodynamics model"
+requires-python = ">=3.10,<3.15"
+dependencies = ["pandas>=2.2.3,<4", "openpyxl>=3.1.5,<4", "xlrd>=2.0.1,<3"]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.15,<7"]
+
+[project.gui-scripts]
+tm-calculator = "tmcalc.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["tmcalc*"]
+
+[tool.setuptools.package-data]
+tmcalc = ["data/*.dat"]
