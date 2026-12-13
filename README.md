@@ -15,6 +15,33 @@ CPython 3.12 or 3.13 is recommended. The GUI uses Qt Widgets through PySide6 Ess
 
 Switch between the **Single calculation**, **Batch calculation**, and **Validation** workspaces from the top tab bar. Open **Model parameters** to load or save parameter files. Use **RU / EN** to switch the interface and displayed, copied, and exported text. Use **Light / Dark** to change the theme. Native file dialogs may follow the operating system.
 
+### Run the standalone Linux binary (Linux Mint, x86-64)
+
+The single-file build is intended for a 64-bit Linux Mint 22.x desktop. It bundles Python and PySide6. You do not need Python, `pip`, `venv`, PyInstaller, `python3-tk`, or build tools to run it.
+
+1. Before downloading, install the Qt runtime libraries. Many are already present on a standard Mint desktop; `apt` skips packages that are installed.
+
+   ```sh
+   sudo apt update
+   sudo apt install -y libgl1 libegl1 libdbus-1-3 libx11-xcb1 \
+     libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+     libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1
+   ```
+
+2. Open [TMCalculator-v1.3.1-linux-x86_64](bin/TMCalculator-v1.3.1-linux-x86_64) in `bin/` and use **Download raw file** on GitHub.
+
+3. In a terminal in the folder where you saved the file, make it executable and start it:
+
+   ```sh
+   chmod +x TMCalculator-v1.3.1-linux-x86_64
+   ./TMCalculator-v1.3.1-linux-x86_64
+   ```
+
+   To check the version without opening a window, run `./TMCalculator-v1.3.1-linux-x86_64 --version`.
+
+On other distributions, use their equivalent [Qt runtime libraries](https://doc.qt.io/qtforpython-6/overviews/qtdoc-linux-requirements.html). Compatibility with older Linux systems is not guaranteed: the build still depends on system libraries such as glibc. If Qt reports that it cannot load the `xcb` platform plugin, run `QT_DEBUG_PLUGINS=1 ./TMCalculator-v1.3.1-linux-x86_64` in a desktop terminal to see which library is missing.
+
+
 ## Command-line mode
 
 Passing a file path runs a batch without opening a window. The file-to-file interface accepts CSV and XLSX, reads the first worksheet of XLSX files, and uses the bundled parameter files. It does not inherit GUI language, theme, or custom parameter settings.
@@ -31,7 +58,7 @@ From source or on Linux:
 
 ```sh
 python main.py input1.csv
-./TMCalculator-v1.3.0-linux-x86_64 input1.xlsx --output next.xlsx --verbose
+./TMCalculator-v1.3.1-linux-x86_64 input1.xlsx --output next.xlsx --verbose
 ```
 
 ### CLI options
@@ -105,11 +132,63 @@ Standalone Windows x64:
 python scripts/build.py --onefile --dist-dir dist/v1.3.1 --name TMCalculator-v1.3.1-windows-x64
 ```
 
-Standalone Linux x86-64 (install `binutils` and the Qt platform dependencies for your distribution):
+### Build a single-file Linux binary on Mint (x86-64)
 
-```sh
-python scripts/build.py --onefile --dist-dir dist/v1.3.1-linux --name TMCalculator-v1.3.1-linux-x86_64
-```
+These steps are for Linux Mint 22.x on x86-64, using its stock Python 3.12. Run them in a terminal **inside Mint**. If you only want to run a downloaded binary, use [the runtime instructions above](#run-the-standalone-linux-binary-linux-mint-x86-64) instead.
+
+1. Install the Qt runtime libraries listed above, then install the build prerequisites:
+
+   ```sh
+   sudo apt update
+   sudo apt install -y git python3-venv binutils file
+   ```
+
+2. Get the PySide6 source branch. The fresh clone uses a new directory so it does not affect an existing checkout:
+
+   ```sh
+   git clone --single-branch --branch pyside-ver https://github.com/Provatart/tm-calculator.git tm-calculator-qt
+   cd tm-calculator-qt
+   ```
+
+   If you already have the correct `pyside-ver` checkout, skip the clone and open its repository root instead. It must contain `pyproject.toml` and `scripts/build.py`. Commit or stash local edits before switching branches.
+
+3. Create an isolated environment and install the project with its build dependencies. Use the environment’s Python directly; there is no need to activate it.
+
+   ```sh
+   python3 -m venv .venv-qt &&
+   .venv-qt/bin/python -m pip install -e '.[build]' &&
+   .venv-qt/bin/python -m PyInstaller --version &&
+   .venv-qt/bin/python main.py --version
+   ```
+
+   The last command should print `TMCalculator 1.3.1`. If it prints another version, check which source branch you opened before building.
+
+4. Build the executable. Both the output directory and the name are literal arguments, so this also works from a new terminal opened in the repository:
+
+   ```sh
+   .venv-qt/bin/python scripts/build.py --onefile \
+     --dist-dir dist/v1.3.1-linux \
+     --name TMCalculator-v1.3.1-linux-x86_64
+   ```
+
+5. Verify the result inside your Mint desktop session:
+
+   ```sh
+   file dist/v1.3.1-linux/TMCalculator-v1.3.1-linux-x86_64
+   ./dist/v1.3.1-linux/TMCalculator-v1.3.1-linux-x86_64 --version &&
+   ./dist/v1.3.1-linux/TMCalculator-v1.3.1-linux-x86_64 --self-test &&
+   ./dist/v1.3.1-linux/TMCalculator-v1.3.1-linux-x86_64 --smoke-gui
+   ```
+
+   `file` should identify a 64-bit x86-64 ELF executable. The version command prints `TMCalculator 1.3.1`; the self-test and GUI smoke test exit silently on success. Run the same path with no flags to open the app. Distribute just the executable, without `.venv-qt` or any build folder. The destination system still needs the Qt runtime libraries described above.
+
+**Common build errors**
+
+- `No module named PyInstaller`: use `.venv-qt/bin/python`, not `/usr/bin/python3`. Rerun step 3 if PyInstaller is missing from that environment.
+- `FileExistsError` ending in `build/onefile/.spec`: check that `--name` is not empty. Rerun step 4 with the literal name; the previous `.spec` file does not need to be deleted.
+- Qt cannot load `xcb` or connect to the display: check the runtime packages and run the GUI check from the Mint desktop, not from a text console or a headless SSH session.
+
+### Folder builds and macOS
 
 For a folder build (or a macOS app bundle), run `python scripts/build.py`. By default it writes to `dist/`; for Windows and Linux distribute the whole folder, including `_internal`. Use `--dist-dir` to keep different builds separate. Linux binaries depend on system libraries such as glibc; build on the oldest Linux distribution you intend to support. The macOS bundle is not signed with Developer ID or notarized.
 
