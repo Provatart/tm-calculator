@@ -19,7 +19,15 @@ Switch between the **Single calculation**, **Batch calculation**, and **Validati
 
 The single-file build is intended for a 64-bit Linux Mint 22.x desktop. It bundles Python and PySide6. You do not need Python, `pip`, `venv`, PyInstaller, `python3-tk`, or build tools to run it.
 
-1. Before downloading, install the Qt runtime libraries. Many are already present on a standard Mint desktop; `apt` skips packages that are installed.
+1. Open [install-linux-deps.sh](bin/install-linux-deps.sh) and use **Download raw file** on GitHub. From the folder where you saved it, run the script once:
+
+   ```sh
+   bash install-linux-deps.sh
+   ```
+
+   The script accepts **Linux Mint 22.x** and **Ubuntu 24.04**, both x86-64. It lists missing Qt packages and asks before calling `sudo`. To check without installing anything, run `bash install-linux-deps.sh --check`.
+
+   To install the packages manually instead, use:
 
    ```sh
    sudo apt update
