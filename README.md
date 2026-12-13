@@ -11,9 +11,9 @@ python -m pip install -e .
 python main.py
 ```
 
-CPython 3.12 or 3.13 with Tkinter is recommended for building or running from source. On Debian/Ubuntu or Mint, install the system Tkinter package for your interpreter (usually `python3-tk`). If PyCharm cannot use Microsoft Store Python, try the installer from python.org. The built app does not require a separate Python installation.
+CPython 3.12 or 3.13 is recommended. The GUI uses Qt Widgets through PySide6 Essentials, installed by pip. The packaged app does not require a separate Python installation.
 
-Use **RU / EN** to switch the interface and displayed, copied, and exported text. Use **Light / Dark** to change the theme. Native file dialogs may follow the operating system.
+Switch between the **Single calculation**, **Batch calculation**, and **Validation** workspaces from the top tab bar. Open **Model parameters** to load or save parameter files. Use **RU / EN** to switch the interface and displayed, copied, and exported text. Use **Light / Dark** to change the theme. Native file dialogs may follow the operating system.
 
 ## Command-line mode
 
@@ -22,8 +22,8 @@ Passing a file path runs a batch without opening a window. The file-to-file inte
 Windows PowerShell:
 
 ```powershell
-.\TMCalculator-v1.3.0-windows-x64.exe "C:\Pipeline\input1.csv"
-.\TMCalculator-v1.3.0-windows-x64.exe "C:\Pipeline\input1.xlsx" -o "C:\Pipeline\next.xlsx"
+.\TMCalculator-v1.3.1-windows-x64.exe "C:\Pipeline\input1.csv"
+.\TMCalculator-v1.3.1-windows-x64.exe "C:\Pipeline\input1.xlsx" -o "C:\Pipeline\next.xlsx"
 if ($LASTEXITCODE -ne 0) { throw "Tm Calculator failed: $LASTEXITCODE" }
 ```
 
@@ -65,8 +65,8 @@ The GUI additionally supports XLS input and DAT output. Unlike the CLI, the GUI 
 Use **Validation** in the GUI or the separate `validate` command. This mode evaluates fixed parameters; it does not optimize or change the current model. It always checks the bundled nearest-neighbor and salt parameters first. An optional imported salt profile is evaluated on the same rows, with the same bundled nearest-neighbor parameters.
 
 ```powershell
-.\TMCalculator-v1.3.0-windows-x64.exe validate "C:\Pipeline\measurements.csv"
-.\TMCalculator-v1.3.0-windows-x64.exe validate measurements.xlsx --profile optimized_parameters.csv -o comparison.xlsx --verbose
+.\TMCalculator-v1.3.1-windows-x64.exe validate "C:\Pipeline\measurements.csv"
+.\TMCalculator-v1.3.1-windows-x64.exe validate measurements.xlsx --profile optimized_parameters.csv -o comparison.xlsx --verbose
 ```
 
 From source: `python main.py validate --help`.
@@ -102,13 +102,13 @@ python -m pip install -e ".[build]"
 Standalone Windows x64:
 
 ```powershell
-python scripts/build.py --onefile --dist-dir dist/v1.3.0 --name TMCalculator-v1.3.0-windows-x64
+python scripts/build.py --onefile --dist-dir dist/v1.3.1 --name TMCalculator-v1.3.1-windows-x64
 ```
 
-Standalone Linux x86-64 (install `binutils` and `python3-tk` first if needed):
+Standalone Linux x86-64 (install `binutils` and the Qt platform dependencies for your distribution):
 
 ```sh
-python scripts/build.py --onefile --dist-dir dist/v1.3.0-linux --name TMCalculator-v1.3.0-linux-x86_64
+python scripts/build.py --onefile --dist-dir dist/v1.3.1-linux --name TMCalculator-v1.3.1-linux-x86_64
 ```
 
 For a folder build (or a macOS app bundle), run `python scripts/build.py`. By default it writes to `dist/`; for Windows and Linux distribute the whole folder, including `_internal`. Use `--dist-dir` to keep different builds separate. Linux binaries depend on system libraries such as glibc; build on the oldest Linux distribution you intend to support. The macOS bundle is not signed with Developer ID or notarized.
@@ -121,4 +121,4 @@ python main.py --smoke-gui
 python -m unittest discover -s tests -v
 ```
 
-`--self-test` checks the bundled parameters and finite Tm output. `--smoke-gui` exercises the result panel, language and theme switching, and batch processing in a graphical session. Tests use synthetic inputs. To run the CLI integration tests against a packaged executable, set `TM_CALCULATOR_EXE` to its full path before running unittest. To compare against the original model, set `TM_LEGACY_PY` to the original `tm_calculator_gui.py`, with both original parameter files next to it.
+`--self-test` checks the bundled parameters and finite Tm output. `--smoke-gui` exercises the result panel, language and theme switching, batch import and export, model parameters, and the validation report. Tests use synthetic inputs. To run the CLI integration tests against a packaged executable, set `TM_CALCULATOR_EXE` to its full path before running unittest. To compare against the original model, set `TM_LEGACY_PY` to the original `tm_calculator_gui.py`, with both original parameter files next to it.

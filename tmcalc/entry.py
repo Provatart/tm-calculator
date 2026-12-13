@@ -1,4 +1,4 @@
-"""Dispatch CLI runs before importing Tkinter."""
+"""Dispatch CLI runs before importing Qt."""
 import math
 import sys
 
